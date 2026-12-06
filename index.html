@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TravelKu v1.6.0</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e2a5a">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+body{font-family:sans-serif;background:#f2f4f7;margin:0;padding-bottom:90px}
+.header{background:#1e2a5a;color:white;padding:20px 16px;border-radius:0 0 20px 20px;position:relative}
+.header-top{display:flex;justify-content:space-between;align-items:center}
+.akun-btn{background:rgba(255,255,255,.25);border:none;color:white;width:42px;height:42px;border-radius:50%;font-size:20px}
+.card{background:white;margin:12px;padding:16px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.green{color:#0a9d5f;font-weight:bold}.red{color:#e53935;font-weight:bold}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
+input:disabled,select:disabled{background:#f2f4f7;color:#555}
+.btn{background:#ff7a00;color:white;border:none;padding:14px;width:100%;border-radius:12px;font-size:16px;font-weight:bold}
+.btn-blue{background:#1e2a5a;color:white;border:none;padding:12px;width:100%;border-radius:12px;font-size:15px;font-weight:bold}
+.btn-grey{background:#eee;color:#333;border:none;padding:10px;width:100%;border-radius:10px;font-size:13px}
+.btn-print{background:#0a9d5f;color:white;border:none;padding:12px;width:100%;border-radius:12px;font-size:15px;font-weight:bold}
+.btn-plus{background:#d9f7e8;color:#0a9d5f;border:1px solid #0a9d5f;border-radius:10px;font-weight:bold;font-size:13px;padding:12px 10px;margin:6px 0 12px;white-space:nowrap;cursor:pointer}
+.uang-row{display:flex;gap:8px;align-items:stretch}.uang-row input{flex:1}.uang-row .btn-plus{flex:0 0 84px}
+.peringatan{background:#ffe0e0;color:#c62828;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin:-2px 0 12px}
+.peringatan-kunci{background:#fff3e0;color:#e65100;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;margin-bottom:12px}
+#page-beranda,#page-tambah,#page-rekap,#page-detail,#page-kwitansi{display:none}
+#page-beranda.aktif,#page-tambah.aktif,#page-rekap.aktif,#page-detail.aktif,#page-kwitansi.aktif{display:block}
+#page-tambah.aktif,#page-rekap.aktif,#page-detail.aktif,#page-kwitansi.aktif{min-height:calc(100vh - 90px)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:14px;border-top:1px solid #ddd}
+.nav button{border:none;background:none;font-weight:bold;color:#1e2a5a;font-size:15px}
+.hidden{display:none !important}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.badge{background:#d9f7e8;color:#0a9d5f;padding:4px 10px;border-radius:20px;font-size:12px}
+.badge-red{background:#ffe0e0;color:#e53935}
+table{width:100%}td{padding:7px 0;border-bottom:1px solid #eee}
+.filter-bar{background:white;margin:12px;padding:12px 16px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.filter-bar label{font-size:13px;font-weight:bold;color:#1e2a5a}
+#rekap-list{max-height:65vh;overflow-y:auto;overflow-x:hidden;padding:2px 2px 10px;scrollbar-width:thin}
+#rekap-list::-webkit-scrollbar{width:6px}
+#rekap-list::-webkit-scrollbar-thumb{background:#ccc;border-radius:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:99}
+.modal.hidden{display:none !important}
+.modal-box{background:white;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px;max-height:90vh;overflow-y:auto}
+.kwitansi{border:2px solid #1e2a5a;border-radius:12px;padding:16px;margin:12px;background:white;position:relative}
+.kwitansi h2{margin:0;text-align:center;color:#1e2a5a;letter-spacing:2px}
+.kwitansi .kop{text-align:center;border-bottom:2px solid #1e2a5a;padding-bottom:10px;margin-bottom:12px}
+.kwitansi .kop small{color:#555}
+.kwitansi .baris{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #ddd;font-size:14px}
+.kwitansi .baris b{text-align:right}
+.kwitansi .terbilang{background:#f2f4f7;padding:10px;border-radius:8px;font-style:italic;font-size:13px;margin:10px 0}
+.kwitansi .ttd{display:flex;justify-content:flex-end;margin-top:14px;text-align:center;font-size:13px}
+.kwitansi .ttd div{width:50%}
+.stempel{border:2px solid #0a9d5f;color:#0a9d5f;font-weight:bold;padding:4px 12px;border-radius:8px;display:inline-block;transform:rotate(-8deg);font-size:13px}
+.stempel-merah{border-color:#e53935;color:#e53935}
+.riwayat-item{border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+.riwayat-item.aktif{border-color:#1e2a5a;background:#eef1ff}
+@media print{
+  body{padding-bottom:0;background:white}
+  .nav,.filter-bar,.no-print,.btn-print{display:none !important}
+  .header{border-radius:0}
+  .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  #rekap-list{max-height:none;overflow:visible}
+  #page-beranda,#page-tambah,#page-detail,#page-rekap,#modal-akun{display:none !important}
+  #page-kwitansi{display:block !important}
+  #kwitansi-form,#kwitansi-tombol,#kwitansi-riwayat{display:none !important}
+  .kwitansi{break-inside:avoid}
+}
+</style></head><body>
+
+<div id="page-beranda" class="aktif">
+  <div class="header">
+    <div class="header-top">
+      <div><h2 style="margin:0">TravelKu</h2><small id="bulan-txt">Bulan Ini</small></div>
+      <button class="akun-btn" onclick="bukaAkun()">👤</button>
+    </div>
+    <div id="rekap-cepat" style="background:white;color:black;padding:14px;border-radius:14px;margin-top:14px">Memuat...</div>
+  </div>
+  <div class="filter-bar">
+    <label>Filter Bulan</label>
+    <select id="filter-bulan" onchange="gantiBulan(this.value)"><option value="this">Bulan Ini</option><option value="all">Semua Bulan</option></select>
+  </div>
+  <div class="card" style="text-align:center">
+    <button class="btn-blue" onclick="show('rekap')">Lihat Semua Trip</button>
+    <div id="beranda-jumlah-trip" style="margin-top:12px;font-size:15px;font-weight:bold">0 trip</div>
+  </div>
+</div>
+
+<div id="page-tambah">
+  <div class="header"><button onclick="backHP()" style="color:white;background:none;border:none;font-size:16px">← Kembali</button><h2 id="judul-form">Tambah Order Baru</h2></div>
+  <div class="card">
+    <label>Tanggal Trip</label><input type="date" id="tanggal" onchange="cekDuplikatJam()">
+    <div class="row"><div><label>Jam Berangkat</label><input type="time" id="jam_berangkat" value="08:30" onchange="cekDuplikatJam()"></div>
+    <div><label>Jam Pulang</label><input type="time" id="jam_pulang" value="18:00"></div></div>
+    <div id="peringatan-jam" class="peringatan hidden"></div>
+    <label>Dari</label><input id="dari" placeholder="Jakarta">
+    <label>Ke</label><input id="ke" placeholder="Bandung">
+    <label>Nama Pelanggan</label><input id="pelanggan" placeholder="Budi Santoso">
+    <label>Pemasukan (Rp)</label><div class="uang-row"><input type="text" inputmode="numeric" id="pemasukan" placeholder="1.500.000" oninput="formatUang(this)" onblur="rapikanUang(this)"><button type="button" class="btn-plus" onclick="tambahPengeluaran('pemasukan')">+ Tambah</button></div>
+    <h3>Rincian Pengeluaran</h3>
+    <label>Bensin</label><div class="uang-row"><input type="text" inputmode="numeric" id="bensin" value="0" oninput="formatUang(this)" onblur="rapikanUang(this)"><button type="button" class="btn-plus" onclick="tambahPengeluaran('bensin')">+ Tambah</button></div>
+    <label>Tol</label><div class="uang-row"><input type="text" inputmode="numeric" id="tol" value="0" oninput="formatUang(this)" onblur="rapikanUang(this)"><button type="button" class="btn-plus" onclick="tambahPengeluaran('tol')">+ Tambah</button></div>
+    <label>Makan Supir</label><div class="uang-row"><input type="text" inputmode="numeric" id="makan" value="0" oninput="formatUang(this)" onblur="rapikanUang(this)"><button type="button" class="btn-plus" onclick="tambahPengeluaran('makan')">+ Tambah</button></div>
+    <label>Parkir</label><div class="uang-row"><input type="text" inputmode="numeric" id="parkir" value="0" oninput="formatUang(this)" onblur="rapikanUang(this)"><button type="button" class="btn-plus" onclick="tambahPengeluaran('parkir')">+ Tambah</button></div>
+    <label>Cuci Mobil</label><div class="uang-row"><input type="text" inputmode="numeric" id="cuci" value="0" oninput="formatUang(this)" onblur="rapikanUang(this)"><button type="button" class="btn-plus" onclick="tambahPengeluaran('cuci')">+ Tambah</button></div>
+    <label>Lain-lain</label><div class="uang-row"><input type="text" inputmode="numeric" id="lain" value="0" oninput="formatUang(this)" onblur="rapikanUang(this)"><button type="button" class="btn-plus" onclick="tambahPengeluaran('lain')">+ Tambah</button></div>
+    <small style="display:block;color:#888;margin:-6px 0 12px">Tips: bisa ketik <b>5000+5000</b> di kolom, otomatis jadi 10.000</small>
+    <label>Catatan</label><input id="catatan" placeholder="AC dingin, koper 4...">
+    <button class="btn" id="btn-simpan" onclick="simpan()">Simpan Order</button>
+    <button class="btn-blue" id="btn-batal-edit" style="margin-top:10px;display:none" onclick="batalEdit()">Batal Edit</button>
+  </div>
+</div>
+
+<div id="page-detail"><div id="detail-isi"></div></div>
+
+<div id="page-kwitansi">
+  <div class="header no-print"><button onclick="backHP()" style="color:white;background:none;border:none;font-size:16px">← Kembali</button><h2>🧾 Kuitansi</h2><small id="kwitansi-sub">Buat Kuitansi</small></div>
+  <div class="card no-print" id="kwitansi-riwayat">
+    <h3 style="margin:0 0 10px">🧾 Riwayat Pembayaran</h3>
+    <div id="kwitansi-riwayat-list"></div>
+    <button class="btn-blue" id="btn-kwitansi-baru" onclick="buatKwitansiBaru()">+ Pembayaran Baru</button>
+  </div>
+  <div class="card" id="kwitansi-form">
+    <h3 style="margin:0 0 10px" id="kwitansi-form-judul">Pembayaran Baru</h3>
+    <div id="kwitansi-kunci-info" class="peringatan-kunci hidden">🔒 Kuitansi ini sudah terkunci, tidak bisa diubah. Hanya bisa cetak ulang.</div>
+    <label>No. Kuitansi</label><input id="kw-no" placeholder="KW-001" oninput="renderKwitansiPreview()">
+    <label>Tanggal Bayar</label><input type="date" id="kw-tanggal" onchange="renderKwitansiPreview()">
+    <label>Diterima Dari (Pelanggan)</label><input id="kw-dari" placeholder="Nama Pelanggan" oninput="renderKwitansiPreview()">
+    <label>Untuk Pembayaran / Keterangan</label><input id="kw-keterangan" placeholder="Sewa Mobil Solo - Surabaya" oninput="renderKwitansiPreview()">
+    <label>Total Tagihan Saat Kuitansi Ini Dibuat (Rp)</label><input type="text" inputmode="numeric" id="kw-total" oninput="formatUang(this);hitungKwitansi()" onblur="rapikanUang(this);hitungKwitansi()">
+    <label id="kw-dp-label">Bayar Kali Ini (Rp)</label><input type="text" inputmode="numeric" id="kw-dp" oninput="formatUang(this);hitungKwitansi()" onblur="rapikanUang(this);hitungKwitansi()">
+    <div style="background:#fff3e0;padding:10px;border-radius:10px;margin-bottom:12px"><b>Sisa Bayar Setelah Ini: <span id="kw-sisa-txt">Rp 0</span></b><br><small id="kw-status-txt">Status: -</small><br><small id="kw-total-dibayar-txt"></small></div>
+    <label>Metode Pembayaran</label>
+    <select id="kw-metode" onchange="renderKwitansiPreview()"><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option></select>
+    <button class="btn-blue" id="btn-simpan-kwitansi" onclick="simpanKwitansi()">💾 Simpan</button>
+  </div>
+  <div id="kwitansi-tombol" class="card no-print"><button class="btn-print" onclick="cetakKwitansi()">🖨️ Cetak</button></div>
+  <div id="kwitansi-preview"></div>
+</div>
+
+<div id="page-rekap">
+  <div class="header"><h2>Rekap Bulanan</h2><small id="rekap-bulan-txt">Bulan Ini</small></div>
+  <div class="filter-bar">
+    <label>Filter Bulan</label>
+    <select id="filter-bulan-rekap" onchange="gantiBulan(this.value)"><option value="this">Bulan Ini</option><option value="all">Semua Bulan</option></select>
+  </div>
+  <div class="filter-bar no-print">
+    <label>Filter Tanggal</label>
+    <div class="row"><div><label style="font-weight:normal;color:#555">Dari</label><input type="date" id="filter-dari" style="margin-bottom:6px"></div>
+    <div><label style="font-weight:normal;color:#555">Sampai</label><input type="date" id="filter-sampai" style="margin-bottom:6px"></div></div>
+    <button class="btn-blue" onclick="terapkanFilterTanggal()">Terapkan</button>
+    <button id="btn-hapus-tanggal" class="btn-grey" style="display:none;margin-top:8px" onclick="hapusFilterTanggal()">✕ Hapus</button>
+    <small id="filter-tanggal-info" style="display:block;color:#0a9d5f;font-weight:bold;margin-top:6px"></small>
+  </div>
+  <div class="filter-bar no-print">
+    <label>Cari Pelanggan</label>
+    <input id="cari-pelanggan" placeholder="🔍 Cari Pelanggan... (nama / dari / ke)" oninput="cariPelanggan(this.value)" style="margin-bottom:0">
+    <button id="btn-hapus-cari" class="btn-grey" style="display:none;margin-top:8px" onclick="hapusCari()">✕ Hapus Cari</button>
+  </div>
+  <div class="card" id="rekap-bulanan"></div>
+  <div class="card no-print"><button class="btn-print" onclick="cetakPDF()">🖨️ Cetak</button></div>
+  <div id="rekap-list"></div>
+</div>
+
+<div id="modal-akun" class="modal hidden" onclick="if(event.target===this) tutupAkun()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">👤 Akun Saya</h3><button onclick="tutupAkun()" style="border:none;background:none;font-size:20px">✕</button></div>
+    <hr>
+    <h4 style="margin:10px 0 6px">🧾 Setting Kuitansi</h4>
+    <label style="font-size:13px">Nama Usaha</label><input id="set-usaha" placeholder="TravelKu" style="margin-bottom:6px">
+    <label style="font-size:13px">Nama Pemilik / Penerima</label><input id="set-pemilik" placeholder="Nama Lu" style="margin-bottom:6px">
+    <label style="font-size:13px">No. HP</label><input id="set-hp" placeholder="0812-xxxx-xxxx" style="margin-bottom:6px">
+    <label style="font-size:13px">Alamat</label><input id="set-alamat" placeholder="Bekasi, Jawa Barat" style="margin-bottom:6px">
+    <button class="btn-blue" onclick="simpanSetting()">Simpan Setting Kuitansi</button>
+    <hr>
+    <h4 style="margin:10px 0 6px">Backup Data</h4>
+    <button class="btn-blue" onclick="backupData()">💾 Backup Data (Download)</button>
+    <h4 style="margin:16px 0 6px">Restore Data</h4>
+    <input type="file" id="file-restore" accept=".json" style="display:none" onchange="restoreData(event)">
+    <button class="btn" onclick="document.getElementById('file-restore').click()">📂 Restore Data (Pilih File)</button>
+    <button class="btn-grey" style="margin-top:12px" onclick="tutupAkun()">Tutup</button>
+  </div>
+</div>
+
+<div id="modal-tambah" class="modal hidden" onclick="if(event.target===this) tutupTambah()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0" id="tambah-judul">+ Tambah</h3><button onclick="tutupTambah()" style="border:none;background:none;font-size:20px">✕</button></div>
+    <p id="tambah-info" style="color:#555;margin:12px 0 4px"></p>
+    <label>Mau nambah berapa? (Rp)</label>
+    <input type="text" inputmode="numeric" id="tambah-nilai" placeholder="10.000" oninput="formatUang(this)" onblur="rapikanUang(this)" style="font-size:20px;font-weight:bold;text-align:center">
+    <div id="tambah-hasil" style="text-align:center;color:#0a9d5f;font-weight:bold;margin-bottom:10px"></div>
+    <button class="btn" onclick="konfirmasiTambah()">Tambah Sekarang</button>
+    <button class="btn-grey" style="margin-top:10px" onclick="tutupTambah()">Batal</button>
+  </div>
+</div>
+
+<div id="modal-cek-tanggal" class="modal hidden" onclick="if(event.target===this) tutupCekTanggal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📅 Cek Tanggal Bayar</h3><button onclick="tutupCekTanggal()" style="border:none;background:none;font-size:20px">✕</button></div>
+    <p style="color:#555;margin:12px 0 4px">Tanggal bayar udah bener?</p>
+    <div style="background:#f2f4f7;padding:14px;border-radius:12px;text-align:center"><small style="color:#555">Tanggal Bayar</small><div id="cek-tanggal-txt" style="font-size:22px;font-weight:bold;color:#1e2a5a;margin:4px 0">-</div><small id="cek-tanggal-detail" style="color:#555"></small></div>
+    <button class="btn" style="margin-top:14px" onclick="lanjutCekTanggal()">✅ Ya, Lanjutkan</button>
+    <button class="btn-grey" style="margin-top:10px" onclick="ubahTanggalBayar()">✏️ Ubah Tanggal</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button onclick="show('beranda')">Beranda</button>
+  <button onclick="show('tambah'); resetForm()">+ Tambah</button>
+  <button onclick="show('rekap')">Rekap</button>
+</div>
+
+<script>
+function loadData(){ try{ var raw = localStorage.getItem('travelku') || '[]'; var arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; }catch(e){ return []; } }
+function saveData(){ try{ localStorage.setItem('travelku', JSON.stringify(data)); }catch(e){} }
+function saveFilter(v){ try{ localStorage.setItem('filterBulan', v); }catch(e){} }
+let data = loadData();
+try{
+  const sebelum = data.length;
+  data = data.filter(x=> !String((x&&x.pelanggan)||'').includes('[DUMMY]'));
+  if(data.length !== sebelum) saveData();
+}catch(e){}
+let editingId = null;
+let cariText = '';
+let tambahTarget = null;
+let filterDari = '';
+let filterSampai = '';
+let kwitansiTripId = null;
+let kwitansiEditIndex = -1;
+let kwitansiMode = 'baru';
+let aksiCekTanggal = 'simpan';
+const UANG_IDS = ['pemasukan','bensin','tol','makan','parkir','cuci','lain'];
+const NAMA_UANG = {pemasukan:'Pemasukan', bensin:'Bensin', tol:'Tol', makan:'Makan Supir', parkir:'Parkir', cuci:'Cuci Mobil', lain:'Lain-lain'};
+function bulanIni(){
+  const d = new Date();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  return d.getFullYear() + '-' + m;
+}
+let filterBulan = 'this';
+saveFilter('this');
+let currentPage = 'beranda';
+const fmt = n => 'Rp ' + Number(n||0).toLocaleString('id-ID');
+const fmtAngka = n => Number(n||0).toLocaleString('id-ID');
+function formatTanggalIndo(ymd){
+  if(!ymd || !ymd.includes('-')) return ymd||'';
+  const [y,m,d] = ymd.split('-');
+  const nama = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return Number(d) + ' ' + (nama[Number(m)-1]||'') + ' ' + y;
+}
+function terbilang(n){
+  n = Math.floor(Number(n||0));
+  if(n===0) return 'Nol';
+  const satuan = ['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan','Sepuluh','Sebelas'];
+  function bilang(x){
+    if(x<12) return satuan[x];
+    if(x<20) return bilang(x-10)+' Belas';
+    if(x<100) return bilang(Math.floor(x/10))+' Puluh'+(x%10? ' '+bilang(x%10):'');
+    if(x<200) return 'Seratus'+(x%100? ' '+bilang(x%100):'');
+    if(x<1000) return bilang(Math.floor(x/100))+' Ratus'+(x%100? ' '+bilang(x%100):'');
+    if(x<2000) return 'Seribu'+(x%1000? ' '+bilang(x%1000):'');
+    if(x<1000000) return bilang(Math.floor(x/1000))+' Ribu'+(x%1000? ' '+bilang(x%1000):'');
+    if(x<1000000000) return bilang(Math.floor(x/1000000))+' Juta'+(x%1000000? ' '+bilang(x%1000000):'');
+    return bilang(Math.floor(x/1000000000))+' Miliar'+(x%1000000000? ' '+bilang(x%1000000000):'');
+  }
+  return bilang(n);
+}
+function getSetting(){
+  try{ return JSON.parse(localStorage.getItem('travelku-setting')||'{}'); }catch(e){ return {}; }
+}
+function simpanSetting(){
+  const s = {usaha:document.getElementById('set-usaha').value||'TravelKu', pemilik:document.getElementById('set-pemilik').value||'', hp:document.getElementById('set-hp').value||'', alamat:document.getElementById('set-alamat').value||''};
+  localStorage.setItem('travelku-setting', JSON.stringify(s));
+  alert('Setting kuitansi tersimpan!');
+  tutupAkun();
+}
+function labelPeriode(){
+  if(filterDari || filterSampai){
+    if(filterDari && filterSampai) return filterDari===filterSampai ? formatTanggalIndo(filterDari) : formatTanggalIndo(filterDari) + ' - ' + formatTanggalIndo(filterSampai);
+    if(filterDari) return 'Dari ' + formatTanggalIndo(filterDari);
+    return 'Sampai ' + formatTanggalIndo(filterSampai);
+  }
+  return namaBulan(filterBulan);
+}
+function parseUang(str){
+  if(str==null) return 0;
+  const s = String(str).trim();
+  if(!s) return 0;
+  if(s.includes('+')){
+    return s.split('+').reduce((total,part)=> total + Number(String(part).replace(/[^0-9]/g,'')||0), 0);
+  }
+  return Number(s.replace(/[^0-9]/g,'')||0);
+}
+const getNum = id => parseUang(document.getElementById(id).value);
+const setVal = (id,v) => {
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(UANG_IDS.includes(id)) el.value = fmtAngka(v);
+  else el.value = v;
+};
+function migrasiKwitansiSekali(){
+  try{
+    let berubah = false;
+    data.forEach(r=>{
+      if(!r) return;
+      if(!Array.isArray(r.kwitansiList)){
+        if(r.kwitansi && r.kwitansi.no){
+          const lama = r.kwitansi;
+          const bayar = Number(lama.dp||0);
+          const totalSaatItu = Number(r.pemasukan||lama.total||0);
+          r.kwitansiList = [{no:lama.no, tanggal:lama.tanggal, dari:lama.dari, keterangan:lama.keterangan, metode:lama.metode||'Tunai', bayar:bayar, total:totalSaatItu, totalDibayarKumulatif:bayar, sisaSetelah:totalSaatItu-bayar}];
+          berubah = true;
+        } else {
+          r.kwitansiList = [];
+        }
+      } else {
+        let jalan = 0;
+        r.kwitansiList.forEach(k=>{
+          if(!k) return;
+          jalan += Number(k.bayar||0);
+          if(k.sisaSetelah === undefined || k.sisaSetelah === null){
+            const totalSaatItu = Number(k.total || r.pemasukan || 0);
+            k.total = totalSaatItu;
+            k.totalDibayarKumulatif = jalan;
+            k.sisaSetelah = totalSaatItu - jalan;
+            berubah = true;
+          }
+          if(k.totalDibayarKumulatif === undefined){ k.totalDibayarKumulatif = jalan; berubah = true; }
+        });
+      }
+    });
+    if(berubah) saveData();
+  }catch(e){}
+}
+migrasiKwitansiSekali();
+function getKwitansiList(r){
+  if(!r) return [];
+  if(Array.isArray(r.kwitansiList)) return r.kwitansiList;
+  return [];
+}
+function syncKwitansiTerakhir(r){
+  const list = getKwitansiList(r);
+  if(!list.length){ delete r.kwitansi; return; }
+  const totalDibayar = list.reduce((a,k)=> a + Number((k&&k.bayar)||0), 0);
+  const total = Number(r.pemasukan||0);
+  const sisa = total - totalDibayar;
+  const last = list[list.length-1];
+  r.kwitansi = {no:last.no, tanggal:last.tanggal, dari:last.dari, keterangan:last.keterangan, metode:last.metode, total:total, dp:totalDibayar, sisa:sisa, status: sisa<=0 ? 'LUNAS':'DP'};
+}
+function kwitansiDinamis(r){
+  if(!r) return null;
+  const list = getKwitansiList(r);
+  if(!list.length) return null;
+  const total = Number(r.pemasukan||0);
+  const totalDibayar = list.reduce((a,k)=> a + Number((k&&k.bayar)||0), 0);
+  const sisa = total - totalDibayar;
+  return {jumlah:list.length, no:list[list.length-1].no, total:total, dp:totalDibayar, dibayar:totalDibayar, sisa:sisa, tagihanKurang:sisa, status: sisa<=0 ? 'LUNAS':'DP', list:list};
+}
+function terapkanFilterTanggal(){
+  const dari = document.getElementById('filter-dari').value;
+  const sampai = document.getElementById('filter-sampai').value;
+  if(!dari && !sampai) return alert('Isi Dari / Sampai Tanggal dulu!');
+  if(dari && sampai && sampai < dari) return alert('Sampai Tanggal gak boleh lebih kecil dari Dari Tanggal!');
+  filterDari = dari; filterSampai = sampai;
+  updateFilterTanggalUI();
+  renderBeranda(); renderRekap();
+}
+function hapusFilterTanggal(){
+  filterDari = ''; filterSampai = '';
+  const d = document.getElementById('filter-dari'); if(d) d.value='';
+  const s = document.getElementById('filter-sampai'); if(s) s.value='';
+  updateFilterTanggalUI();
+  renderBeranda(); renderRekap();
+}
+function updateFilterTanggalUI(){
+  try{
+    const info = document.getElementById('filter-tanggal-info');
+    const btn = document.getElementById('btn-hapus-tanggal');
+    const aktif = !!(filterDari || filterSampai);
+    if(info) info.innerText = aktif ? '✅ Aktif: ' + labelPeriode() : '';
+    if(btn) btn.style.display = aktif ? 'block' : 'none';
+    const h = document.getElementById('rekap-bulan-txt'); if(h) h.innerText = labelPeriode();
+    const b = document.getElementById('bulan-txt'); if(b) b.innerText = labelPeriode();
+  }catch(e){}
+}
+function cariDuplikatJam(tanggal, jam){
+  if(!tanggal || !jam) return null;
+  return data.find(x => x.tanggal===tanggal && x.jam_berangkat===jam && x.id!==editingId) || null;
+}
+function cekDuplikatJam(){
+  const tgl = document.getElementById('tanggal').value;
+  const jam = document.getElementById('jam_berangkat').value;
+  const warn = document.getElementById('peringatan-jam');
+  if(!warn) return null;
+  const duplikat = cariDuplikatJam(tgl, jam);
+  if(duplikat){
+    warn.classList.remove('hidden');
+    warn.innerText = '⚠️ Sudah ada trip di jam ini: ' + (duplikat.dari||'') + ' → ' + (duplikat.ke||'') + ' (' + (duplikat.pelanggan||'-') + ') jam ' + jam + '. Ganti jam berangkat dulu!';
+  } else {
+    warn.classList.add('hidden');
+    warn.innerText = '';
+  }
+  return duplikat;
+}
+function formatUang(el){
+  if(el.disabled) return;
+  const raw = el.value;
+  if(raw.includes('+')){
+    const parts = raw.split('+');
+    const last = parts[parts.length-1].replace(/[^0-9]/g,'');
+    parts[parts.length-1] = last ? Number(last).toLocaleString('id-ID') : '';
+    el.value = parts.join('+');
+    updateTambahHasil();
+    return;
+  }
+  const angka = raw.replace(/[^0-9]/g,'');
+  if(!angka){ el.value = ''; updateTambahHasil(); return; }
+  el.value = Number(angka).toLocaleString('id-ID');
+  try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){}
+  updateTambahHasil();
+}
+function rapikanUang(el){
+  if(el.disabled) return;
+  if(!el.value) { el.value = '0'; updateTambahHasil(); return; }
+  el.value = fmtAngka(parseUang(el.value));
+  updateTambahHasil();
+}
+function tambahPengeluaran(id){
+  tambahTarget = id;
+  const el = document.getElementById(id);
+  const sekarang = parseUang(el.value);
+  document.getElementById('tambah-judul').innerText = '+ Tambah ' + (NAMA_UANG[id]||id);
+  document.getElementById('tambah-info').innerHTML = (NAMA_UANG[id]||id) + ' sekarang: <b>Rp ' + fmtAngka(sekarang) + '</b>';
+  document.getElementById('tambah-nilai').value = '';
+  document.getElementById('tambah-hasil').innerText = '';
+  document.getElementById('modal-tambah').classList.remove('hidden');
+  setTimeout(()=> document.getElementById('tambah-nilai').focus(), 100);
+}
+function updateTambahHasil(){
+  const m = document.getElementById('modal-tambah');
+  if(!m || m.classList.contains('hidden') || !tambahTarget) return;
+  const sekarang = parseUang(document.getElementById(tambahTarget).value);
+  const tambah = parseUang(document.getElementById('tambah-nilai').value);
+  const hasil = document.getElementById('tambah-hasil');
+  if(tambah>0) hasil.innerText = 'Jadi: Rp ' + fmtAngka(sekarang + tambah);
+  else hasil.innerText = '';
+}
+function tutupTambah(){
+  document.getElementById('modal-tambah').classList.add('hidden');
+  tambahTarget = null;
+}
+function konfirmasiTambah(){
+  if(!tambahTarget) return;
+  const el = document.getElementById(tambahTarget);
+  const sekarang = parseUang(el.value);
+  const tambah = parseUang(document.getElementById('tambah-nilai').value);
+  if(!tambah) return alert('Isi angka yang mau ditambah dulu, misal 10.000');
+  el.value = fmtAngka(sekarang + tambah);
+  tutupTambah();
+}
+function totalKeluar(r){ return Number(r.bensin||0)+Number(r.tol||0)+Number(r.makan||0)+Number(r.parkir||0)+Number(r.cuci||0)+Number(r.lain||0); }
+function buatNomorKwitansi(){
+  let maxNo = 0;
+  data.forEach(r=>{
+    getKwitansiList(r).forEach(k=>{
+      const n = parseInt(String((k&&k.no)||'').replace(/[^0-9]/g,'')) || 0;
+      if(n > maxNo) maxNo = n;
+    });
+    if(r.kwitansi && r.kwitansi.no){ const n = parseInt(String(r.kwitansi.no).replace(/[^0-9]/g,'')) || 0; if(n > maxNo) maxNo = n; }
+  });
+  return 'KW-' + String(maxNo + 1).padStart(3,'0');
+}
+function setFormKwitansiTerkunci(terkunci){
+  ['kw-no','kw-tanggal','kw-dari','kw-keterangan','kw-total','kw-dp','kw-metode'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.disabled = terkunci;
+  });
+  const btnSimpan = document.getElementById('btn-simpan-kwitansi');
+  if(btnSimpan) btnSimpan.style.display = terkunci ? 'none' : 'block';
+  const info = document.getElementById('kwitansi-kunci-info');
+  if(info) info.classList.toggle('hidden', !terkunci);
+}
+function renderRiwayatKwitansi(){
+  const r = data.find(x=>x.id===kwitansiTripId);
+  const listEl = document.getElementById('kwitansi-riwayat-list');
+  if(!r || !listEl) return;
+  const list = getKwitansiList(r);
+  if(!list.length){
+    listEl.innerHTML = '<p style="color:#888;margin:0 0 10px">Belum ada kuitansi. Buat pembayaran pertama di bawah.</p>';
+    return;
+  }
+  listEl.innerHTML = list.map((k,i)=>{
+    const sisaSetelah = Number(k.sisaSetelah !== undefined && k.sisaSetelah !== null ? k.sisaSetelah : (Number(k.total||0) - Number(k.totalDibayarKumulatif||k.bayar||0)));
+    const aktif = (i === kwitansiEditIndex && kwitansiMode==='lihat') ? ' aktif' : '';
+    return `<div class="riwayat-item${aktif}" onclick="lihatKwitansiLama(${i})"><b>${k.no}</b> • ${formatTanggalIndo(k.tanggal)} • ${k.metode||'Tunai'}<br>Bayar: <b>${fmt(k.bayar)}</b> • Sisa setelah ini: <b class="${sisaSetelah>0?'red':'green'}">${fmt(sisaSetelah)}</b><br><small style="color:#888">Klik untuk cetak ulang</small></div>`;
+  }).join('');
+}
+function isiFormKwitansiBaru(k, judul){
+  kwitansiMode = 'baru';
+  kwitansiEditIndex = -1;
+  setFormKwitansiTerkunci(false);
+  document.getElementById('kwitansi-form-judul').innerText = judul;
+  document.getElementById('kw-no').value = k.no || '';
+  document.getElementById('kw-tanggal').value = k.tanggal || '';
+  document.getElementById('kw-dari').value = k.dari || '';
+  document.getElementById('kw-keterangan').value = k.keterangan || '';
+  document.getElementById('kw-total').value = fmtAngka(k.total || 0);
+  document.getElementById('kw-dp').value = fmtAngka(k.bayar || 0);
+  document.getElementById('kw-metode').value = k.metode || 'Tunai';
+  if(document.getElementById('kw-metode').value === 'QRIS') document.getElementById('kw-metode').value = 'Tunai';
+  hitungKwitansi();
+}
+function buatKwitansiBaru(){
+  const r = data.find(x=>x.id===kwitansiTripId);
+  if(!r) return;
+  const dinamis = kwitansiDinamis(r);
+  const total = Number(r.pemasukan||0);
+  const sudah = dinamis ? dinamis.dibayar : 0;
+  const sisa = total - sudah;
+  const jumlah = dinamis ? dinamis.jumlah : 0;
+  isiFormKwitansiBaru({
+    no: buatNomorKwitansi(),
+    tanggal: '',
+    dari: r.pelanggan || '',
+    keterangan: 'Sewa Mobil / Travel ' + (r.dari||'') + ' - ' + (r.ke||'') + ' • ' + formatTanggalIndo(r.tanggal) + (sudah>0 ? ' • Pembayaran ke-' + (jumlah+1) : ''),
+    total: total,
+    bayar: sisa > 0 ? sisa : 0,
+    metode: 'Tunai'
+  }, sudah>0 ? 'Pembayaran ke-' + (jumlah+1) + ' (Baru)' : 'Pembayaran ke-1 (Baru)');
+  renderRiwayatKwitansi();
+  document.getElementById('kw-tanggal').focus();
+}
+function lihatKwitansiLama(i){
+  const r = data.find(x=>x.id===kwitansiTripId);
+  if(!r) return;
+  const list = getKwitansiList(r);
+  const k = list[i];
+  if(!k) return;
+  kwitansiMode = 'lihat';
+  kwitansiEditIndex = i;
+  setFormKwitansiTerkunci(true);
+  document.getElementById('kwitansi-form-judul').innerText = 'Lihat Kuitansi ' + k.no + ' (Terkunci)';
+  document.getElementById('kw-no').value = k.no || '';
+  document.getElementById('kw-tanggal').value = k.tanggal || '';
+  document.getElementById('kw-dari').value = k.dari || '';
+  document.getElementById('kw-keterangan').value = k.keterangan || '';
+  document.getElementById('kw-total').value = fmtAngka(k.total || 0);
+  document.getElementById('kw-dp').value = fmtAngka(k.bayar || 0);
+  document.getElementById('kw-metode').value = k.metode || 'Tunai';
+  const sisaSetelah = Number(k.sisaSetelah !== undefined && k.sisaSetelah !== null ? k.sisaSetelah : 0);
+  const totalKumulatif = Number(k.totalDibayarKumulatif !== undefined && k.totalDibayarKumulatif !== null ? k.totalDibayarKumulatif : k.bayar || 0);
+  document.getElementById('kw-sisa-txt').innerText = fmt(sisaSetelah);
+  document.getElementById('kw-status-txt').innerText = 'Status saat kuitansi ini dibuat: ' + (sisaSetelah<=0 ? 'LUNAS' : 'BELUM LUNAS - Sisa ' + fmt(sisaSetelah));
+  document.getElementById('kw-total-dibayar-txt').innerText = 'Total dibayar sampai kuitansi ini: ' + fmt(totalKumulatif);
+  renderKwitansiPreviewTerkunci(k);
+  renderRiwayatKwitansi();
+}
+function bukaKwitansi(id){
+  const r = data.find(x=>x.id===id);
+  if(!r) return;
+  kwitansiTripId = id;
+  kwitansiEditIndex = -1;
+  kwitansiMode = 'baru';
+  document.getElementById('kwitansi-sub').innerText = r.dari + ' → ' + r.ke + ' • ' + formatTanggalIndo(r.tanggal);
+  const list = getKwitansiList(r);
+  if(list.length){
+    const dinamis = kwitansiDinamis(r);
+    const total = Number(r.pemasukan||0);
+    const sisa = total - (dinamis ? dinamis.dibayar : 0);
+    if(sisa > 0){
+      isiFormKwitansiBaru({no:buatNomorKwitansi(), tanggal:'', dari:r.pelanggan||'', keterangan:'Sewa Mobil / Travel ' + (r.dari||'') + ' - ' + (r.ke||'') + ' • ' + formatTanggalIndo(r.tanggal) + ' • Pembayaran ke-' + (list.length+1), total:total, bayar:sisa, metode:'Tunai'}, 'Pembayaran ke-' + (list.length+1) + ' (Baru)');
+    } else {
+      lihatKwitansiLama(list.length-1);
+    }
+  } else {
+    isiFormKwitansiBaru({no:buatNomorKwitansi(), tanggal:r.tanggal||'', dari:r.pelanggan||'', keterangan:'Sewa Mobil / Travel ' + (r.dari||'') + ' - ' + (r.ke||'') + ' • ' + formatTanggalIndo(r.tanggal), total:Number(r.pemasukan||0), bayar:Number(r.pemasukan||0), metode:'Tunai'}, 'Pembayaran ke-1 (Baru)');
+  }
+  renderRiwayatKwitansi();
+  show('kwitansi');
+}
+function hitungKwitansi(){
+  if(kwitansiMode === 'lihat'){
+    const r = data.find(x=>x.id===kwitansiTripId);
+    const k = r ? getKwitansiList(r)[kwitansiEditIndex] : null;
+    if(k) renderKwitansiPreviewTerkunci(k);
+    return;
+  }
+  const r = data.find(x=>x.id===kwitansiTripId);
+  const total = getNum('kw-total');
+  const bayarIni = getNum('kw-dp');
+  let sudahSebelum = 0;
+  if(r){
+    const list = getKwitansiList(r);
+    sudahSebelum = list.reduce((a,k)=> a + Number((k&&k.bayar)||0), 0);
+  }
+  const totalDibayar = sudahSebelum + bayarIni;
+  const sisa = total - totalDibayar;
+  const status = sisa <= 0 ? 'LUNAS' : 'BELUM LUNAS - Sisa ' + fmt(sisa);
+  document.getElementById('kw-sisa-txt').innerText = fmt(sisa);
+  document.getElementById('kw-status-txt').innerText = 'Status: ' + status;
+  const elTotal = document.getElementById('kw-total-dibayar-txt');
+  if(elTotal) elTotal.innerText = 'Total dibayar semua kuitansi: ' + fmt(totalDibayar) + (sudahSebelum>0 ? ' (sebelumnya ' + fmt(sudahSebelum) + ' + kali ini ' + fmt(bayarIni) + ')' : '');
+  renderKwitansiPreview();
+}
+function bukaCekTanggal(aksi){
+  if(kwitansiMode === 'lihat'){
+    if(aksi === 'cetak') setTimeout(()=> window.print(), 100);
+    return;
+  }
+  if(!document.getElementById('kw-tanggal').value) return alert('Isi Tanggal Bayar dulu!');
+  if(!getNum('kw-dp')) return alert('Isi Bayar Kali Ini dulu!');
+  aksiCekTanggal = aksi;
+  const tgl = document.getElementById('kw-tanggal').value;
+  const no = document.getElementById('kw-no').value || '-';
+  const dari = document.getElementById('kw-dari').value || '-';
+  const dp = getNum('kw-dp');
+  const total = getNum('kw-total');
+  const r = data.find(x=>x.id===kwitansiTripId);
+  let sudahSebelum = 0;
+  if(r) sudahSebelum = getKwitansiList(r).reduce((a,k)=> a + Number((k&&k.bayar)||0), 0);
+  const sisa = total - (sudahSebelum + dp);
+  document.getElementById('cek-tanggal-txt').innerText = formatTanggalIndo(tgl);
+  document.getElementById('cek-tanggal-detail').innerText = no + ' • ' + dari + ' • Bayar kali ini ' + fmt(dp) + (sisa>0 ? ' • Sisa ' + fmt(sisa) : ' • LUNAS');
+  document.getElementById('modal-cek-tanggal').classList.remove('hidden');
+}
+function tutupCekTanggal(){ document.getElementById('modal-cek-tanggal').classList.add('hidden'); }
+function ubahTanggalBayar(){
+  tutupCekTanggal();
+  const el = document.getElementById('kw-tanggal');
+  if(el){ el.focus(); try{ el.showPicker && el.showPicker(); }catch(e){} }
+  window.scrollTo(0,0);
+}
+function lanjutCekTanggal(){
+  const aksi = aksiCekTanggal;
+  tutupCekTanggal();
+  if(aksi === 'cetak') doCetakKwitansi();
+  else doSimpanKwitansi();
+}
+function simpanKwitansi(){
+  if(kwitansiMode === 'lihat') return alert('Kuitansi ini sudah terkunci, tidak bisa diubah. Buat Pembayaran Baru untuk pembayaran berikutnya.');
+  bukaCekTanggal('simpan');
+}
+function cetakKwitansi(){ bukaCekTanggal('cetak'); }
+function doSimpanKwitansi(){
+  if(kwitansiMode === 'lihat') return;
+  const r = data.find(x=>x.id===kwitansiTripId);
+  if(!r) return;
+  if(!Array.isArray(r.kwitansiList)) r.kwitansiList = [];
+  const sudahSebelum = r.kwitansiList.reduce((a,k)=> a + Number((k&&k.bayar)||0), 0);
+  const bayarIni = getNum('kw-dp');
+  const totalSaatIni = Number(r.pemasukan||0);
+  const totalKumulatif = sudahSebelum + bayarIni;
+  const sisaSetelah = totalSaatIni - totalKumulatif;
+  const entry = {no:document.getElementById('kw-no').value||buatNomorKwitansi(), tanggal:document.getElementById('kw-tanggal').value, dari:document.getElementById('kw-dari').value, keterangan:document.getElementById('kw-keterangan').value, total:totalSaatIni, bayar:bayarIni, totalDibayarKumulatif:totalKumulatif, sisaSetelah:sisaSetelah, metode:document.getElementById('kw-metode').value};
+  r.kwitansiList.push(entry);
+  syncKwitansiTerakhir(r);
+  saveData();
+  alert('Kuitansi baru tersimpan & terkunci! ' + entry.no + ' • Bayar ' + fmt(entry.bayar) + '. Kuitansi lama tetap aman, tidak berubah.');
+  kwitansiMode = 'lihat';
+  kwitansiEditIndex = r.kwitansiList.length - 1;
+  lihatKwitansiLama(kwitansiEditIndex);
+}
+function doCetakKwitansi(){
+  if(kwitansiMode === 'lihat'){ setTimeout(()=> window.print(), 100); return; }
+  doSimpanKwitansi();
+  setTimeout(()=> window.print(), 300);
+}
+function buildKwitansiHTML(no, tgl, dari, ket, total, bayarIni, totalDibayar, sisa, metode){
+  const s = getSetting();
+  const usaha = s.usaha || 'TravelKu';
+  const pemilik = s.pemilik || '________________';
+  const hp = s.hp || '';
+  const alamat = s.alamat || '';
+  const lunas = sisa <= 0;
+  const terbilangTxt = terbilang(bayarIni) + ' Rupiah';
+  return `<div class="kwitansi">
+    <div class="kop"><h2>KUITANSI</h2><b style="font-size:18px;color:#1e2a5a">${usaha}</b><br><small>${alamat}${alamat && hp ? ' • ' : ''}${hp}</small></div>
+    <div class="baris"><span>No. Kuitansi</span><b>${no||'-'}</b></div>
+    <div class="baris"><span>Tanggal Bayar</span><b>${formatTanggalIndo(tgl)}</b></div>
+    <div class="baris"><span>Diterima Dari</span><b>${dari||'-'}</b></div>
+    <div class="baris"><span>Untuk Pembayaran</span><b style="text-align:right;max-width:60%">${ket||'-'}</b></div>
+    <div class="baris"><span>Metode</span><b>${metode}</b></div>
+    <div class="baris"><span>Total Tagihan</span><b>${fmt(total)}</b></div>
+    <div class="baris"><span><b>Dibayar Kali Ini</b></span><b style="font-size:16px">${fmt(bayarIni)}</b></div>
+    <div class="baris"><span>Total Sudah Dibayar</span><b>${fmt(totalDibayar)}</b></div>
+    <div class="baris"><span>Sisa Bayar</span><b class="${sisa>0?'red':'green'}">${fmt(sisa)}</b></div>
+    <div class="terbilang">Terbilang: <b># ${terbilangTxt} #</b></div>
+    <div class="ttd"><div><small>${formatTanggalIndo(tgl)}</small><div style="margin:10px 0 6px"><span class="stempel ${lunas?'':'stempel-merah'}">${lunas?'LUNAS':'BELUM LUNAS'}</span></div><b>${pemilik}</b><br><small>Pemilik Usaha</small></div></div>
+    </div>`;
+}
+function renderKwitansiPreviewTerkunci(k){
+  if(!k) return;
+  const html = buildKwitansiHTML(k.no, k.tanggal, k.dari, k.keterangan, Number(k.total||0), Number(k.bayar||0), Number(k.totalDibayarKumulatif !== undefined && k.totalDibayarKumulatif !== null ? k.totalDibayarKumulatif : k.bayar || 0), Number(k.sisaSetelah !== undefined && k.sisaSetelah !== null ? k.sisaSetelah : 0), k.metode||'Tunai');
+  const el = document.getElementById('kwitansi-preview');
+  if(el) el.innerHTML = html;
+}
+function renderKwitansiPreview(){
+  if(kwitansiMode === 'lihat'){
+    const r = data.find(x=>x.id===kwitansiTripId);
+    const k = r ? getKwitansiList(r)[kwitansiEditIndex] : null;
+    if(k) renderKwitansiPreviewTerkunci(k);
+    return;
+  }
+  const no = document.getElementById('kw-no') ? document.getElementById('kw-no').value : '';
+  const tgl = document.getElementById('kw-tanggal') ? document.getElementById('kw-tanggal').value : '';
+  const dari = document.getElementById('kw-dari') ? document.getElementById('kw-dari').value : '';
+  const ket = document.getElementById('kw-keterangan') ? document.getElementById('kw-keterangan').value : '';
+  const total = document.getElementById('kw-total') ? getNum('kw-total') : 0;
+  const bayarIni = document.getElementById('kw-dp') ? getNum('kw-dp') : 0;
+  const r = data.find(x=>x.id===kwitansiTripId);
+  let sudahSebelum = 0;
+  if(r) sudahSebelum = getKwitansiList(r).reduce((a,k)=> a + Number((k&&k.bayar)||0), 0);
+  const totalDibayar = sudahSebelum + bayarIni;
+  const sisa = total - totalDibayar;
+  const metode = document.getElementById('kw-metode') ? document.getElementById('kw-metode').value : 'Tunai';
+  const html = buildKwitansiHTML(no, tgl, dari, ket, total, bayarIni, totalDibayar, sisa, metode);
+  const el = document.getElementById('kwitansi-preview');
+  if(el) el.innerHTML = html;
+}
+try{ history.replaceState({page:'beranda'}, ''); }catch(e){}
+function backHP(){
+  const m2 = document.getElementById('modal-tambah');
+  if(m2 && !m2.classList.contains('hidden')){ tutupTambah(); return; }
+  const mCek = document.getElementById('modal-cek-tanggal');
+  if(mCek && !mCek.classList.contains('hidden')){ tutupCekTanggal(); return; }
+  const m = document.getElementById('modal-akun');
+  if(m && !m.classList.contains('hidden')){ tutupAkun(); return; }
+  if(currentPage !== 'beranda'){ history.back(); }
+}
+window.addEventListener('popstate', function(e){
+  const p = (e.state && e.state.page) ? e.state.page : 'beranda';
+  tampilkan(p);
+});
+function tampilkan(p){
+  currentPage = p;
+  ['beranda','tambah','rekap','detail','kwitansi'].forEach(x=>{
+    const el = document.getElementById('page-'+x);
+    if(!el) return;
+    const aktif = (x===p);
+    el.classList.toggle('aktif', aktif);
+    el.classList.toggle('hidden', !aktif);
+    el.style.display = aktif ? 'block' : 'none';
+  });
+  if(p==='beranda') renderBeranda();
+  if(p==='rekap') renderRekap();
+  window.scrollTo(0,0);
+}
+function bukaAkun(){
+  const s = getSetting();
+  document.getElementById('set-usaha').value = s.usaha || 'TravelKu';
+  document.getElementById('set-pemilik').value = s.pemilik || '';
+  document.getElementById('set-hp').value = s.hp || '';
+  document.getElementById('set-alamat').value = s.alamat || '';
+  document.getElementById('modal-akun').classList.remove('hidden');
+}
+function tutupAkun(){ document.getElementById('modal-akun').classList.add('hidden'); }
+function backupData(){
+  try{
+    const blob = new Blob([JSON.stringify({app:'TravelKu', tanggal_backup:new Date().toISOString(), data:data}, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'travelku-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    alert('Backup berhasil didownload! Simpan file-nya di Google Drive ya.');
+  }catch(e){ alert('Backup gagal: ' + e.message); }
+}
+function restoreData(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try{
+      const j = JSON.parse(reader.result);
+      const arr = Array.isArray(j) ? j : j.data;
+      if(!Array.isArray(arr)) throw new Error('Format salah');
+      if(!confirm(`Restore ${arr.length} trip? Data yang sekarang akan diganti.`)) return;
+      data = arr;
+      saveData();
+      updateFilterOptions(); renderBeranda(); renderRekap(); tutupAkun();
+      alert('Restore berhasil! ' + arr.length + ' trip kembali.');
+    }catch(err){ alert('File backup gak valid! Pastikan file .json dari Backup TravelKu.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function cetakPDF(){ show('rekap'); setTimeout(()=> window.print(), 300); }
+function cariPelanggan(v){
+  cariText = (v||'').toLowerCase().trim();
+  const btn = document.getElementById('btn-hapus-cari');
+  if(btn) btn.style.display = cariText ? 'block' : 'none';
+  renderRekap();
+}
+function hapusCari(){
+  cariText = '';
+  const inp = document.getElementById('cari-pelanggan');
+  if(inp) inp.value = '';
+  const btn = document.getElementById('btn-hapus-cari');
+  if(btn) btn.style.display = 'none';
+  renderRekap();
+}
+function namaBulan(ym){
+  if(ym==='all') return 'Semua Bulan';
+  if(ym==='this') return 'Bulan Ini';
+  if(!ym || !ym.includes('-')) return 'Bulan Ini';
+  const [y,m] = ym.split('-');
+  const nama = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  return (nama[Number(m)-1]||'') + ' ' + y;
+}
+function dataFiltered(){
+  let list = data;
+  if(filterDari || filterSampai){
+    return list.filter(r => {
+      const t = (r&&r.tanggal)||'';
+      if(filterDari && t < filterDari) return false;
+      if(filterSampai && t > filterSampai) return false;
+      return true;
+    });
+  }
+  if(filterBulan==='all') return list;
+  if(filterBulan==='this') return list.filter(r => String((r&&r.tanggal)||'').slice(0,7) === bulanIni());
+  return list.filter(r => String((r&&r.tanggal)||'').slice(0,7) === filterBulan);
+}
+function dataFilteredCari(){
+  let list = dataFiltered();
+  if(!cariText) return list;
+  return list.filter(r =>
+    String(r.pelanggan||'').toLowerCase().includes(cariText) ||
+    String(r.dari||'').toLowerCase().includes(cariText) ||
+    String(r.ke||'').toLowerCase().includes(cariText)
+  );
+}
+function updateFilterOptions(){
+  try{
+    const bulanSet = [...new Set(data.map(r=>String((r&&r.tanggal)||'').slice(0,7)).filter(Boolean))].sort().reverse();
+    let opts = `<option value="this">Bulan Ini</option>`;
+    opts += `<option value="all">Semua Bulan</option>`;
+    opts += bulanSet.map(b=>`<option value="${b}">${namaBulan(b)}</option>`).join('');
+    const s1 = document.getElementById('filter-bulan');
+    const s2 = document.getElementById('filter-bulan-rekap');
+    if(s1) { s1.innerHTML = opts; s1.value = filterBulan; }
+    if(s2) { s2.innerHTML = opts; s2.value = filterBulan; }
+    updateFilterTanggalUI();
+  }catch(e){}
+}
+function gantiBulan(val){
+  filterBulan = val; saveFilter(val);
+  updateFilterOptions(); renderBeranda(); renderRekap();
+}
+function show(p){
+  tutupAkun();
+  tampilkan(p);
+  if(p !== 'beranda'){ try{ history.pushState({page:p}, ''); }catch(e){} }
+}
+function resetForm(){
+  editingId = null;
+  document.getElementById('judul-form').innerText = 'Tambah Order Baru';
+  document.getElementById('btn-simpan').innerText = 'Simpan Order';
+  document.getElementById('btn-batal-edit').style.display = 'none';
+  ['tanggal','dari','ke','pelanggan','catatan'].forEach(id=>setVal(id,''));
+  setVal('jam_berangkat','08:30'); setVal('jam_pulang','18:00');
+  setVal('pemasukan',''); UANG_IDS.slice(1).forEach(id=>setVal(id,0));
+  const w = document.getElementById('peringatan-jam'); if(w){ w.classList.add('hidden'); w.innerText=''; }
+}
+function simpan(){
+  const o = {id: editingId || Date.now(), tanggal: document.getElementById('tanggal').value, jam_berangkat: document.getElementById('jam_berangkat').value, jam_pulang: document.getElementById('jam_pulang').value, dari: document.getElementById('dari').value, ke: document.getElementById('ke').value, pelanggan: document.getElementById('pelanggan').value, pemasukan: getNum('pemasukan'), bensin: getNum('bensin'), tol: getNum('tol'), makan: getNum('makan'), parkir: getNum('parkir'), cuci: getNum('cuci'), lain: getNum('lain'), catatan: document.getElementById('catatan').value, kwitansiList: []};
+  if(!o.tanggal || !o.dari || !o.ke) return alert('Isi Tanggal, Dari, Ke dulu!');
+  const duplikat = cariDuplikatJam(o.tanggal, o.jam_berangkat);
+  if(duplikat){
+    cekDuplikatJam();
+    return alert('Sudah ada trip di jam ini!\n' + formatTanggalIndo(duplikat.tanggal) + ' jam ' + duplikat.jam_berangkat + ' - ' + duplikat.dari + ' → ' + duplikat.ke + ' (' + (duplikat.pelanggan||'-') + ')\nGanti Jam Berangkat dulu biar gak dobel.');
+  }
+  if(editingId){
+    const idx = data.findIndex(x=>x.id===editingId);
+    const lama = data[idx];
+    o.kwitansiList = getKwitansiList(lama);
+    o.kwitansi = lama.kwitansi;
+    syncKwitansiTerakhir(o);
+    data[idx] = o;
+    const kw = kwitansiDinamis(o);
+    if(kw && kw.sisa > 0) alert('Pemasukan diubah! Kuitansi lama TIDAK berubah. Tagihan Kurang sekarang ' + fmt(kw.sisa) + '. Buat kuitansi baru untuk tagihan kurang itu.');
+    else alert('Berhasil diedit!');
+  }
+  else { data.unshift(o); alert('Order tersimpan!'); }
+  saveData();
+  resetForm(); updateFilterOptions(); show('beranda');
+}
+function edit(id){
+  const r = data.find(x=>x.id===id); editingId = id;
+  document.getElementById('judul-form').innerText = 'Edit Order';
+  document.getElementById('btn-simpan').innerText = 'Update Order';
+  document.getElementById('btn-batal-edit').style.display = 'block';
+  setVal('tanggal',r.tanggal); setVal('jam_berangkat',r.jam_berangkat); setVal('jam_pulang',r.jam_pulang);
+  setVal('dari',r.dari); setVal('ke',r.ke); setVal('pelanggan',r.pelanggan);
+  setVal('pemasukan',r.pemasukan); setVal('bensin',r.bensin); setVal('tol',r.tol);
+  setVal('makan',r.makan); setVal('parkir',r.parkir); setVal('cuci',r.cuci); setVal('lain',r.lain||0); setVal('catatan',r.catatan||'');
+  cekDuplikatJam();
+  show('tambah');
+}
+function batalEdit(){ resetForm(); show('beranda'); }
+function hitung(list){
+  let masuk=0, keluar=0;
+  list.forEach(r=>{ if(!r) return; masuk+=Number(r.pemasukan||0); keluar+=totalKeluar(r); });
+  return {masuk, keluar, sisa: masuk-keluar};
+}
+function renderBeranda(){
+  try{
+    const list = dataFiltered();
+    const {masuk, keluar, sisa} = hitung(list);
+    const warna = sisa>=0?'green':'red', txt = sisa>=0?'Surplus':'Defisit';
+    const el = document.getElementById('rekap-cepat');
+    if(el) el.innerHTML = `Pemasukan: <b>${fmt(masuk)}</b><br>Pengeluaran: <b>${fmt(keluar)}</b><br>Sisa <span class="${warna}">${txt}: ${fmt(sisa)}</span>`;
+    const el2 = document.getElementById('beranda-jumlah-trip');
+    if(el2) el2.innerText = list.length + ' trip di ' + labelPeriode();
+  }catch(e){
+    const el = document.getElementById('rekap-cepat');
+    if(el) el.innerHTML = 'Pemasukan: <b>Rp 0</b><br>Pengeluaran: <b>Rp 0</b><br>Sisa <b>Rp 0</b>';
+  }
+}
+function detail(id){
+  const r = data.find(x=>x.id===id);
+  if(!r) return;
+  const keluar = totalKeluar(r), sisa = Number(r.pemasukan||0)-keluar;
+  const warna = sisa>=0?'green':'red';
+  const kw = kwitansiDinamis(r);
+  const kwInfo = kw ? `<br><small style="color:#0a9d5f;font-weight:bold">🧾 ${kw.jumlah}x Kuitansi (Terkunci) • Total Dibayar ${fmt(kw.dibayar)} • Tagihan Kurang ${fmt(kw.sisa)} • ${kw.status}</small>` : '';
+  document.getElementById('detail-isi').innerHTML = `<div class="header"><button onclick="backHP()" style="color:white;background:none;border:none;font-size:16px">← Kembali</button><h2>Detail Trip</h2><p>${r.dari} → ${r.ke}</p></div><div class="card"><b>${formatTanggalIndo(r.tanggal)} • ${r.jam_berangkat} - ${r.jam_pulang}</b><br>Pelanggan: ${r.pelanggan}${kwInfo}<br>Catatan: ${r.catatan||'-'}<h3>Rincian Pengeluaran</h3><table><tr><td>Bensin</td><td align="right">${fmt(r.bensin)}</td></tr><tr><td>Tol</td><td align="right">${fmt(r.tol)}</td></tr><tr><td>Makan Supir</td><td align="right">${fmt(r.makan)}</td></tr><tr><td>Parkir</td><td align="right">${fmt(r.parkir)}</td></tr><tr><td>Cuci Mobil</td><td align="right">${fmt(r.cuci)}</td></tr><tr><td>Lain-lain</td><td align="right">${fmt(r.lain)}</td></tr><tr><td><b>Total Pengeluaran</b></td><td align="right"><b>${fmt(keluar)}</b></td></tr></table><hr><b>Pemasukan: ${fmt(r.pemasukan)}</b><br>Sisa / Laba: <span class="${warna}"><b>${fmt(sisa)}</b></span></div><div class="card"><button class="btn-blue" onclick="edit(${r.id})">Edit</button><button class="btn-print" style="margin-top:10px" onclick="bukaKwitansi(${r.id})">🧾 ${getKwitansiList(r).length?'Lihat Kuitansi / Bayar Lagi':'Buat Kuitansi'}</button><button onclick="hapus(${r.id})" style="color:red;border:none;background:none;width:100%;margin-top:12px;padding:10px">Hapus Order Ini</button></div>`;
+  show('detail');
+}
+function hapus(id){
+  if(!confirm('Hapus order ini?')) return;
+  data = data.filter(x=>x.id!==id);
+  saveData();
+  updateFilterOptions(); show('beranda');
+}
+function renderRekap(){
+  try{
+    const listBulan = dataFiltered();
+    const list = dataFilteredCari();
+    const {masuk, keluar, sisa} = hitung(listBulan);
+    const warna = sisa>=0?'green':'red', txt = sisa>=0?'SURPLUS 🎉':'DEFISIT ⚠️';
+    const rb = document.getElementById('rekap-bulanan');
+    if(rb) rb.innerHTML = `<h3 style="margin:0 0 10px">Rekap - ${labelPeriode()}</h3><h2 class="${warna}">${txt}</h2>Total Pemasukan: <b>${fmt(masuk)}</b><br>Total Pengeluaran: <b>${fmt(keluar)}</b><br>Total Sisa: <b class="${warna}">${fmt(sisa)}</b><br><br>Jumlah Trip: ${listBulan.length} trip`;
+    const el = document.getElementById('rekap-list');
+    if(!el) return;
+    if(!list.length){
+      el.innerHTML = cariText
+        ? `<div class="card"><p style="text-align:center">Gak ketemu trip untuk "<b>${cariText}</b>" di ${labelPeriode()}</p></div>`
+        : `<div class="card"><p style="text-align:center">Belum ada trip di ${labelPeriode()}</p></div>`;
+    } else {
+      const judulCari = cariText ? `<div style="background:#fff3e0;padding:8px 10px;border-radius:10px;margin-bottom:10px;font-size:13px">Hasil cari "<b>${cariText}</b>": <b>${list.length} trip</b></div>` : '';
+      el.innerHTML = `<div class="card"><h3 style="margin:0">Daftar Trip - ${labelPeriode()}</h3><small style="color:#888">Klik trip untuk detail / edit</small></div>` + judulCari + list.map(r=>{
+        const k = totalKeluar(r), s = Number(r.pemasukan||0)-k;
+        const kw = kwitansiDinamis(r);
+        const kwBadge = kw ? `<br><small style="color:#0a9d5f;font-weight:bold">🧾 ${kw.jumlah}x Kuitansi • ${kw.status}${kw.sisa>0 ? ' • Tagihan Kurang ' + fmt(kw.sisa) : ' • LUNAS'}</small>` : '';
+        return `<div class="card" onclick="detail(${r.id})"><b>${formatTanggalIndo(r.tanggal)} • ${r.jam_berangkat} - ${r.jam_pulang}</b><br><h3 style="margin:6px 0">${r.dari} → ${r.ke}</h3>Pelanggan: ${r.pelanggan}${kwBadge}<br><table><tr><td><b>Pemasukan</b></td><td align="right"><b>${fmt(r.pemasukan)}</b></td></tr><tr><td>Bensin</td><td align="right">${fmt(r.bensin)}</td></tr><tr><td>Tol</td><td align="right">${fmt(r.tol)}</td></tr><tr><td>Makan Supir</td><td align="right">${fmt(r.makan)}</td></tr><tr><td>Parkir</td><td align="right">${fmt(r.parkir)}</td></tr><tr><td>Cuci Mobil</td><td align="right">${fmt(r.cuci)}</td></tr><tr><td>Lain-lain</td><td align="right">${fmt(r.lain)}</td></tr><tr><td><b>Total Pengeluaran</b></td><td align="right"><b>${fmt(k)}</b></td></tr><tr><td><b>Sisa</b></td><td align="right"><b class="${s>=0?'green':'red'}">${fmt(s)}</b></td></tr></table><small>Catatan: ${r.catatan||'-'}</small></div>`;
+      }).join('');
+    }
+  }catch(e){}
+}
+try{ updateFilterOptions(); }catch(e){}
+try{ renderBeranda(); }catch(e){}
+setTimeout(()=>{
+  try{
+    const el = document.getElementById('rekap-cepat');
+    if(el && el.innerText.trim() === 'Memuat...') renderBeranda();
+  }catch(e){}
+}, 500);
+</script></body></html>
