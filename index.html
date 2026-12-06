@@ -54,6 +54,8 @@ table{width:100%}td{padding:7px 0;border-bottom:1px solid #eee}
 .stempel-merah{border-color:#e53935;color:#e53935}
 .riwayat-item{border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer}
 .riwayat-item.aktif{border-color:#1e2a5a;background:#eef1ff}
+.piutang-box{background:#ffe0e0;border:2px solid #e53935;border-radius:14px;padding:14px;cursor:pointer}
+.piutang-box-lunas{background:#d9f7e8;border:2px solid #0a9d5f;border-radius:14px;padding:14px}
 @media print{
   body{padding-bottom:0;background:white}
   .nav,.filter-bar,.no-print,.btn-print{display:none !important}
@@ -78,6 +80,7 @@ table{width:100%}td{padding:7px 0;border-bottom:1px solid #eee}
     </div>
     <div id="rekap-cepat" style="background:white;color:black;padding:14px;border-radius:14px;margin-top:14px">Memuat...</div>
   </div>
+  <div id="piutang-box-wrap" style="margin:12px 12px 0"></div>
   <div class="filter-bar">
     <label>Filter Bulan</label>
     <select id="filter-bulan" onchange="gantiBulan(this.value)"><option value="this">Bulan Ini</option><option value="all">Semua Bulan</option></select>
@@ -159,6 +162,7 @@ table{width:100%}td{padding:7px 0;border-bottom:1px solid #eee}
     <input id="cari-pelanggan" placeholder="🔍 Cari Pelanggan... (nama / dari / ke)" oninput="cariPelanggan(this.value)" style="margin-bottom:0">
     <button id="btn-hapus-cari" class="btn-grey" style="display:none;margin-top:8px" onclick="hapusCari()">✕ Hapus Cari</button>
   </div>
+  <div id="piutang-filter-info" style="margin:0 12px"></div>
   <div class="card" id="rekap-bulanan"></div>
   <div class="card no-print"><button class="btn-print" onclick="cetakPDF()">🖨️ Cetak</button></div>
   <div id="rekap-list"></div>
@@ -227,6 +231,7 @@ let cariText = '';
 let tambahTarget = null;
 let filterDari = '';
 let filterSampai = '';
+let filterBelumLunas = false;
 let kwitansiTripId = null;
 let kwitansiEditIndex = -1;
 let kwitansiMode = 'baru';
@@ -356,6 +361,28 @@ function kwitansiDinamis(r){
   const totalDibayar = list.reduce((a,k)=> a + Number((k&&k.bayar)||0), 0);
   const sisa = total - totalDibayar;
   return {jumlah:list.length, no:list[list.length-1].no, total:total, dp:totalDibayar, dibayar:totalDibayar, sisa:sisa, tagihanKurang:sisa, status: sisa<=0 ? 'LUNAS':'DP', list:list};
+}
+function kurangBayarTrip(r){
+  if(!r) return 0;
+  const kw = kwitansiDinamis(r);
+  if(!kw) return Number(r.pemasukan||0);
+  return Math.max(0, Number(kw.sisa||0));
+}
+function hitungPiutang(list){
+  let total = 0, count = 0;
+  (list||[]).forEach(r=>{
+    const kurang = kurangBayarTrip(r);
+    if(kurang > 0){ total += kurang; count++; }
+  });
+  return {total, count};
+}
+function lihatPiutang(){
+  filterBelumLunas = true;
+  show('rekap');
+}
+function hapusFilterPiutang(){
+  filterBelumLunas = false;
+  renderBeranda(); renderRekap();
 }
 function terapkanFilterTanggal(){
   const dari = document.getElementById('filter-dari').value;
@@ -844,6 +871,9 @@ function dataFiltered(){
 }
 function dataFilteredCari(){
   let list = dataFiltered();
+  if(filterBelumLunas){
+    list = list.filter(r => kurangBayarTrip(r) > 0);
+  }
   if(!cariText) return list;
   return list.filter(r =>
     String(r.pelanggan||'').toLowerCase().includes(cariText) ||
@@ -933,6 +963,15 @@ function renderBeranda(){
     if(el) el.innerHTML = `Pemasukan: <b>${fmt(masuk)}</b><br>Pengeluaran: <b>${fmt(keluar)}</b><br>Sisa <span class="${warna}">${txt}: ${fmt(sisa)}</span>`;
     const el2 = document.getElementById('beranda-jumlah-trip');
     if(el2) el2.innerText = list.length + ' trip di ' + labelPeriode();
+    const piutang = hitungPiutang(list);
+    const wrap = document.getElementById('piutang-box-wrap');
+    if(wrap){
+      if(piutang.count > 0){
+        wrap.innerHTML = `<div class="piutang-box" onclick="lihatPiutang()"><div style="font-size:13px;color:#c62828;font-weight:bold">⚠️ TOTAL KURANG BAYAR • ${labelPeriode()}</div><div style="font-size:22px;font-weight:bold;color:#c62828;margin:4px 0">${fmt(piutang.total)}</div><div style="font-size:13px;color:#555">dari <b>${piutang.count} trip</b> belum lunas • Klik untuk lihat</div></div>`;
+      } else {
+        wrap.innerHTML = `<div class="piutang-box-lunas"><div style="font-size:13px;color:#0a9d5f;font-weight:bold">✅ SEMUA LUNAS</div><div style="font-size:14px;color:#333;margin-top:4px">Gak ada tagihan kurang bayar di ${labelPeriode()}</div></div>`;
+      }
+    }
   }catch(e){
     const el = document.getElementById('rekap-cepat');
     if(el) el.innerHTML = 'Pemasukan: <b>Rp 0</b><br>Pengeluaran: <b>Rp 0</b><br>Sisa <b>Rp 0</b>';
@@ -962,15 +1001,26 @@ function renderRekap(){
     const warna = sisa>=0?'green':'red', txt = sisa>0?'SURPLUS 🎉':sisa<0?'DEFISIT ⚠️':'IMPAS ⚖️';
     const rb = document.getElementById('rekap-bulanan');
     if(rb) rb.innerHTML = `<h3 style="margin:0 0 10px">Rekap - ${labelPeriode()}</h3><h2 class="${warna}">${txt}</h2>Total Pemasukan: <b>${fmt(masuk)}</b><br>Total Pengeluaran: <b>${fmt(keluar)}</b><br>Total Sisa: <b class="${warna}">${fmt(sisa)}</b><br><br>Jumlah Trip: ${listBulan.length} trip`;
+    const pf = document.getElementById('piutang-filter-info');
+    if(pf){
+      if(filterBelumLunas){
+        const p = hitungPiutang(listBulan);
+        pf.innerHTML = `<div style="background:#ffe0e0;border:1px solid #e53935;padding:10px;border-radius:10px;font-size:13px"><b>⚠️ Filter: Belum Lunas aja</b><br>Total Kurang Bayar: <b>${fmt(p.total)}</b> • ${p.count} trip<br><button class="btn-grey" style="margin-top:8px" onclick="hapusFilterPiutang()">✕ Lihat Semua Trip</button></div>`;
+      } else {
+        pf.innerHTML = '';
+      }
+    }
     const el = document.getElementById('rekap-list');
     if(!el) return;
     if(!list.length){
-      el.innerHTML = cariText
+      el.innerHTML = filterBelumLunas
+        ? `<div class="card"><p style="text-align:center">🎉 Semua trip di ${labelPeriode()} udah lunas!<br><button class="btn-grey" style="margin-top:10px" onclick="hapusFilterPiutang()">Lihat Semua Trip</button></p></div>`
+        : cariText
         ? `<div class="card"><p style="text-align:center">Gak ketemu trip untuk "<b>${cariText}</b>" di ${labelPeriode()}</p></div>`
         : `<div class="card"><p style="text-align:center">Belum ada trip di ${labelPeriode()}</p></div>`;
     } else {
       const judulCari = cariText ? `<div style="background:#fff3e0;padding:8px 10px;border-radius:10px;margin-bottom:10px;font-size:13px">Hasil cari "<b>${cariText}</b>": <b>${list.length} trip</b></div>` : '';
-      el.innerHTML = `<div class="card"><h3 style="margin:0">Daftar Trip - ${labelPeriode()}</h3><small style="color:#888">Klik trip untuk detail / edit</small></div>` + judulCari + list.map(r=>{
+      el.innerHTML = `<div class="card"><h3 style="margin:0">Daftar Trip - ${labelPeriode()}${filterBelumLunas ? ' (Belum Lunas)' : ''}</h3><small style="color:#888">Klik trip untuk detail / edit</small></div>` + judulCari + list.map(r=>{
         const k = totalKeluar(r), s = Number(r.pemasukan||0)-k;
         const kw = kwitansiDinamis(r);
         const kwBadge = kw ? `<br><small style="color:#0a9d5f;font-weight:bold">🧾 ${kw.jumlah}x Kuitansi • ${kw.status}${kw.sisa>0 ? ' • Tagihan Kurang ' + fmt(kw.sisa) : ' • LUNAS'}</small>` : `<br><small style="color:#e53935;font-weight:bold">⚠️ Belum ada Kuitansi • Kurang Bayar ${fmt(r.pemasukan)}</small>`;
