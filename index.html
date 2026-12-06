@@ -928,7 +928,7 @@ function renderBeranda(){
   try{
     const list = dataFiltered();
     const {masuk, keluar, sisa} = hitung(list);
-    const warna = sisa>=0?'green':'red', txt = sisa>=0?'Surplus':'Defisit';
+    const warna = sisa>=0?'green':'red', txt = sisa>0?'Surplus':sisa<0?'Defisit':'Impas';
     const el = document.getElementById('rekap-cepat');
     if(el) el.innerHTML = `Pemasukan: <b>${fmt(masuk)}</b><br>Pengeluaran: <b>${fmt(keluar)}</b><br>Sisa <span class="${warna}">${txt}: ${fmt(sisa)}</span>`;
     const el2 = document.getElementById('beranda-jumlah-trip');
@@ -959,7 +959,7 @@ function renderRekap(){
     const listBulan = dataFiltered();
     const list = dataFilteredCari();
     const {masuk, keluar, sisa} = hitung(listBulan);
-    const warna = sisa>=0?'green':'red', txt = sisa>=0?'SURPLUS 🎉':'DEFISIT ⚠️';
+    const warna = sisa>=0?'green':'red', txt = sisa>0?'SURPLUS 🎉':sisa<0?'DEFISIT ⚠️':'IMPAS ⚖️';
     const rb = document.getElementById('rekap-bulanan');
     if(rb) rb.innerHTML = `<h3 style="margin:0 0 10px">Rekap - ${labelPeriode()}</h3><h2 class="${warna}">${txt}</h2>Total Pemasukan: <b>${fmt(masuk)}</b><br>Total Pengeluaran: <b>${fmt(keluar)}</b><br>Total Sisa: <b class="${warna}">${fmt(sisa)}</b><br><br>Jumlah Trip: ${listBulan.length} trip`;
     const el = document.getElementById('rekap-list');
