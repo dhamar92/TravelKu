@@ -131,7 +131,7 @@ table{width:100%}td{padding:7px 0;border-bottom:1px solid #eee}
     <label>Untuk Pembayaran / Keterangan</label><input id="kw-keterangan" placeholder="Sewa Mobil Solo - Surabaya" oninput="renderKwitansiPreview()">
     <label>Total Tagihan Saat Kuitansi Ini Dibuat (Rp)</label><input type="text" inputmode="numeric" id="kw-total" oninput="formatUang(this);hitungKwitansi()" onblur="rapikanUang(this);hitungKwitansi()">
     <label id="kw-dp-label">Bayar Kali Ini (Rp)</label><input type="text" inputmode="numeric" id="kw-dp" oninput="formatUang(this);hitungKwitansi()" onblur="rapikanUang(this);hitungKwitansi()">
-    <div style="background:#fff3e0;padding:10px;border-radius:10px;margin-bottom:12px"><b>Sisa Bayar Setelah Ini: <span id="kw-sisa-txt">Rp 0</span></b><br><small id="kw-status-txt">Status: -</small><br><small id="kw-total-dibayar-txt"></small></div>
+    <div style="background:#fff3e0;padding:10px;border-radius:10px;margin-bottom:12px"><b>Kurang Bayar Setelah Ini: <span id="kw-sisa-txt">Rp 0</span></b><br><small id="kw-status-txt">Status: -</small><br><small id="kw-total-dibayar-txt"></small></div>
     <label>Metode Pembayaran</label>
     <select id="kw-metode" onchange="renderKwitansiPreview()"><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option></select>
     <button class="btn-blue" id="btn-simpan-kwitansi" onclick="simpanKwitansi()">💾 Simpan</button>
@@ -493,7 +493,7 @@ function renderRiwayatKwitansi(){
   listEl.innerHTML = list.map((k,i)=>{
     const sisaSetelah = Number(k.sisaSetelah !== undefined && k.sisaSetelah !== null ? k.sisaSetelah : (Number(k.total||0) - Number(k.totalDibayarKumulatif||k.bayar||0)));
     const aktif = (i === kwitansiEditIndex && kwitansiMode==='lihat') ? ' aktif' : '';
-    return `<div class="riwayat-item${aktif}" onclick="lihatKwitansiLama(${i})"><b>${k.no}</b> • ${formatTanggalIndo(k.tanggal)} • ${k.metode||'Tunai'}<br>Bayar: <b>${fmt(k.bayar)}</b> • Sisa setelah ini: <b class="${sisaSetelah>0?'red':'green'}">${fmt(sisaSetelah)}</b><br><small style="color:#888">Klik untuk cetak ulang</small></div>`;
+    return `<div class="riwayat-item${aktif}" onclick="lihatKwitansiLama(${i})"><b>${k.no}</b> • ${formatTanggalIndo(k.tanggal)} • ${k.metode||'Tunai'}<br>Bayar: <b>${fmt(k.bayar)}</b> • Kurang bayar setelah ini: <b class="${sisaSetelah>0?'red':'green'}">${fmt(sisaSetelah)}</b><br><small style="color:#888">Klik untuk cetak ulang</small></div>`;
   }).join('');
 }
 function isiFormKwitansiBaru(k, judul){
@@ -551,7 +551,7 @@ function lihatKwitansiLama(i){
   const sisaSetelah = Number(k.sisaSetelah !== undefined && k.sisaSetelah !== null ? k.sisaSetelah : 0);
   const totalKumulatif = Number(k.totalDibayarKumulatif !== undefined && k.totalDibayarKumulatif !== null ? k.totalDibayarKumulatif : k.bayar || 0);
   document.getElementById('kw-sisa-txt').innerText = fmt(sisaSetelah);
-  document.getElementById('kw-status-txt').innerText = 'Status saat kuitansi ini dibuat: ' + (sisaSetelah<=0 ? 'LUNAS' : 'BELUM LUNAS - Sisa ' + fmt(sisaSetelah));
+  document.getElementById('kw-status-txt').innerText = 'Status saat kuitansi ini dibuat: ' + (sisaSetelah<=0 ? 'LUNAS' : 'BELUM LUNAS - Kurang Bayar ' + fmt(sisaSetelah));
   document.getElementById('kw-total-dibayar-txt').innerText = 'Total dibayar sampai kuitansi ini: ' + fmt(totalKumulatif);
   renderKwitansiPreviewTerkunci(k);
   renderRiwayatKwitansi();
@@ -596,7 +596,7 @@ function hitungKwitansi(){
   }
   const totalDibayar = sudahSebelum + bayarIni;
   const sisa = total - totalDibayar;
-  const status = sisa <= 0 ? 'LUNAS' : 'BELUM LUNAS - Sisa ' + fmt(sisa);
+  const status = sisa <= 0 ? 'LUNAS' : 'BELUM LUNAS - Kurang Bayar ' + fmt(sisa);
   document.getElementById('kw-sisa-txt').innerText = fmt(sisa);
   document.getElementById('kw-status-txt').innerText = 'Status: ' + status;
   const elTotal = document.getElementById('kw-total-dibayar-txt');
@@ -625,7 +625,7 @@ function bukaCekTanggal(aksi){
   if(r) sudahSebelum = getKwitansiList(r).reduce((a,k)=> a + Number((k&&k.bayar)||0), 0);
   const sisa = total - (sudahSebelum + dp);
   document.getElementById('cek-tanggal-txt').innerText = formatTanggalIndo(tgl);
-  document.getElementById('cek-tanggal-detail').innerText = no + ' • ' + dari + ' • Bayar kali ini ' + fmt(dp) + (sisa>0 ? ' • Sisa ' + fmt(sisa) : ' • LUNAS');
+  document.getElementById('cek-tanggal-detail').innerText = no + ' • ' + dari + ' • Bayar kali ini ' + fmt(dp) + (sisa>0 ? ' • Kurang Bayar ' + fmt(sisa) : ' • LUNAS');
   document.getElementById('modal-cek-tanggal').classList.remove('hidden');
 }
 function tutupCekTanggal(){ document.getElementById('modal-cek-tanggal').classList.add('hidden'); }
@@ -699,7 +699,7 @@ function buildKwitansiHTML(no, tgl, dari, ket, total, bayarIni, totalDibayar, si
     <div class="baris"><span>Total Tagihan</span><b>${fmt(total)}</b></div>
     <div class="baris"><span><b>Dibayar Kali Ini</b></span><b style="font-size:16px">${fmt(bayarIni)}</b></div>
     <div class="baris"><span>Total Sudah Dibayar</span><b>${fmt(totalDibayar)}</b></div>
-    <div class="baris"><span>Sisa Bayar</span><b class="${sisa>0?'red':'green'}">${fmt(sisa)}</b></div>
+    <div class="baris"><span>Kurang Bayar</span><b class="${sisa>0?'red':'green'}">${fmt(sisa)}</b></div>
     <div class="terbilang">Terbilang: <b># ${terbilangTxt} #</b></div>
     <div class="ttd"><div><small>${formatTanggalIndo(tgl)}</small><div style="margin:10px 0 6px"><span class="stempel ${lunas?'':'stempel-merah'}">${lunas?'LUNAS':'BELUM LUNAS'}</span></div><b>${pemilik}</b><br><small>Pemilik Usaha</small></div></div>
     </div>`;
