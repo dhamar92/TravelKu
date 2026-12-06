@@ -56,6 +56,8 @@ table{width:100%}td{padding:7px 0;border-bottom:1px solid #eee}
 .riwayat-item.aktif{border-color:#1e2a5a;background:#eef1ff}
 .piutang-box{background:#ffe0e0;border:2px solid #e53935;border-radius:14px;padding:14px;cursor:pointer}
 .piutang-box-lunas{background:#d9f7e8;border:2px solid #0a9d5f;border-radius:14px;padding:14px}
+.besok-box{background:#fff3e0;border:2px solid #ff7a00;border-radius:14px;padding:14px;cursor:pointer}
+.besok-item{background:white;border:1px solid #ffd8a8;border-radius:10px;padding:10px;margin-top:8px;cursor:pointer}
 @media print{
   body{padding-bottom:0;background:white}
   .nav,.filter-bar,.no-print,.btn-print{display:none !important}
@@ -80,6 +82,7 @@ table{width:100%}td{padding:7px 0;border-bottom:1px solid #eee}
     </div>
     <div id="rekap-cepat" style="background:white;color:black;padding:14px;border-radius:14px;margin-top:14px">Memuat...</div>
   </div>
+  <div id="trip-besok-wrap" style="margin:12px 12px 0"></div>
   <div id="piutang-box-wrap" style="margin:12px 12px 0"></div>
   <div class="filter-bar">
     <label>Filter Bulan</label>
@@ -242,6 +245,20 @@ function bulanIni(){
   const d = new Date();
   const m = String(d.getMonth()+1).padStart(2,'0');
   return d.getFullYear() + '-' + m;
+}
+function tanggalBesokStr(){
+  const d = new Date(); d.setDate(d.getDate()+1);
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), dd = String(d.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+dd;
+}
+function lihatTripBesok(){
+  const besok = tanggalBesokStr();
+  filterBelumLunas = false;
+  filterDari = besok; filterSampai = besok;
+  const d1 = document.getElementById('filter-dari'); if(d1) d1.value = besok;
+  const d2 = document.getElementById('filter-sampai'); if(d2) d2.value = besok;
+  updateFilterTanggalUI();
+  show('rekap');
 }
 let filterBulan = 'this';
 saveFilter('this');
@@ -963,6 +980,16 @@ function renderBeranda(){
     if(el) el.innerHTML = `Pemasukan: <b>${fmt(masuk)}</b><br>Pengeluaran: <b>${fmt(keluar)}</b><br>Sisa <span class="${warna}">${txt}: ${fmt(sisa)}</span>`;
     const el2 = document.getElementById('beranda-jumlah-trip');
     if(el2) el2.innerText = list.length + ' trip di ' + labelPeriode();
+    const besok = tanggalBesokStr();
+    const tripBesok = data.filter(r => (r&&r.tanggal)===besok).sort((a,b)=> String(a.jam_berangkat||'').localeCompare(String(b.jam_berangkat||'')));
+    const wrapBesok = document.getElementById('trip-besok-wrap');
+    if(wrapBesok){
+      if(tripBesok.length){
+        wrapBesok.innerHTML = `<div class="besok-box" onclick="lihatTripBesok()"><div style="font-size:13px;color:#e65100;font-weight:bold">📅 BESOK ADA ${tripBesok.length} TRIP • ${formatTanggalIndo(besok)}</div><div style="font-size:13px;color:#555;margin-top:2px">Klik untuk lihat semua • Klik trip untuk detail</div>${tripBesok.map(r=>`<div class="besok-item" onclick="event.stopPropagation();detail(${r.id})"><b>${r.jam_berangkat||''} • ${r.dari} → ${r.ke}</b><br><small>Pelanggan: ${r.pelanggan||'-'} • ${fmt(r.pemasukan)}</small></div>`).join('')}</div>`;
+      } else {
+        wrapBesok.innerHTML = '';
+      }
+    }
     const piutang = hitungPiutang(list);
     const wrap = document.getElementById('piutang-box-wrap');
     if(wrap){
