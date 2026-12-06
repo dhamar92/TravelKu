@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TravelKu</title>
+<title>TravelKu v1.6.2</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e2a5a">
 <link rel="icon" href="icon.png">
@@ -60,10 +60,13 @@ table{width:100%}td{padding:7px 0;border-bottom:1px solid #eee}
   .header{border-radius:0}
   .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
   #rekap-list{max-height:none;overflow:visible}
-  #page-beranda,#page-tambah,#page-detail,#page-rekap,#modal-akun{display:none !important}
-  #page-kwitansi{display:block !important}
-  #kwitansi-form,#kwitansi-tombol,#kwitansi-riwayat{display:none !important}
-  .kwitansi{break-inside:avoid}
+  body.print-kwitansi #page-beranda,body.print-kwitansi #page-tambah,body.print-kwitansi #page-detail,body.print-kwitansi #page-rekap,body.print-kwitansi #modal-akun{display:none !important}
+  body.print-kwitansi #page-kwitansi{display:block !important}
+  body.print-kwitansi #kwitansi-form,body.print-kwitansi #kwitansi-tombol,body.print-kwitansi #kwitansi-riwayat{display:none !important}
+  body.print-kwitansi .kwitansi{break-inside:avoid}
+  body.print-rekap #page-beranda,body.print-rekap #page-tambah,body.print-rekap #page-detail,body.print-rekap #page-kwitansi,body.print-rekap #modal-akun{display:none !important}
+  body.print-rekap #page-rekap{display:block !important}
+  body.print-rekap .card{break-inside:avoid}
 }
 </style></head><body>
 
@@ -602,7 +605,11 @@ function hitungKwitansi(){
 }
 function bukaCekTanggal(aksi){
   if(kwitansiMode === 'lihat'){
-    if(aksi === 'cetak') setTimeout(()=> window.print(), 100);
+    if(aksi === 'cetak'){
+      document.body.classList.remove('print-rekap');
+      document.body.classList.add('print-kwitansi');
+      setTimeout(()=> window.print(), 100);
+    }
     return;
   }
   if(!document.getElementById('kw-tanggal').value) return alert('Isi Tanggal Bayar dulu!');
@@ -659,10 +666,21 @@ function doSimpanKwitansi(){
   lihatKwitansiLama(kwitansiEditIndex);
 }
 function doCetakKwitansi(){
-  if(kwitansiMode === 'lihat'){ setTimeout(()=> window.print(), 100); return; }
+  if(kwitansiMode === 'lihat'){
+    document.body.classList.remove('print-rekap');
+    document.body.classList.add('print-kwitansi');
+    setTimeout(()=> window.print(), 100);
+    return;
+  }
   doSimpanKwitansi();
+  document.body.classList.remove('print-rekap');
+  document.body.classList.add('print-kwitansi');
   setTimeout(()=> window.print(), 300);
 }
+window.addEventListener('afterprint', ()=>{
+  document.body.classList.remove('print-kwitansi');
+  document.body.classList.remove('print-rekap');
+});
 function buildKwitansiHTML(no, tgl, dari, ket, total, bayarIni, totalDibayar, sisa, metode){
   const s = getSetting();
   const usaha = s.usaha || 'TravelKu';
@@ -782,7 +800,12 @@ function restoreData(e){
   reader.readAsText(file);
   e.target.value = '';
 }
-function cetakPDF(){ show('rekap'); setTimeout(()=> window.print(), 300); }
+function cetakPDF(){
+  document.body.classList.remove('print-kwitansi');
+  document.body.classList.add('print-rekap');
+  show('rekap');
+  setTimeout(()=> window.print(), 300);
+}
 function cariPelanggan(v){
   cariText = (v||'').toLowerCase().trim();
   const btn = document.getElementById('btn-hapus-cari');
